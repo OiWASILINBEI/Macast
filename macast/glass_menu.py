@@ -96,7 +96,7 @@ class DarkTheme:
     HOVER = QColor(255, 255, 255, 30)
     SEP = QColor(255, 255, 255, 44)
     BORDER = QColor(255, 255, 255, 38)
-    ACCENT = QColor(76, 217, 100)
+    ACCENT = QColor(68, 255, 140)
     ICON = "#FBFBFD"
     TITLE_SUFFIX = QColor(255, 255, 255, 205)   # 标题后半段，略淡于主机名
     CHEVRON = QColor(255, 255, 255, 110)
@@ -792,23 +792,23 @@ class GlassMenu(QWidget):
     def _draw_dot(self, p, cx, cy):
         """同色圆点，外圈一层很淡的光晕。"""
         c = QColor(T.ACCENT)
-        glow = 9.0
-        # 必须 save/restore：这里的画刷会留在 painter 上，
-        # paintEvent 末尾描边时会把整个菜单填成实心色
+        cy += 1.0          # 文字有降部（p/y），几何居中会显得偏高
+        dot_r = 4.2        # 主体：实心圆
+        glow_r = 7.0       # 点缀：只比圆大一圈的微光
         p.save()
         try:
-            grad = QRadialGradient(QPointF(cx, cy), glow)
+            grad = QRadialGradient(QPointF(cx, cy), glow_r)
             a0 = QColor(c)
-            a0.setAlpha(72)
+            a0.setAlpha(90)
             a1 = QColor(c)
             a1.setAlpha(0)
             grad.setColorAt(0.0, a0)
             grad.setColorAt(1.0, a1)
             p.setPen(Qt.NoPen)
             p.setBrush(QBrush(grad))
-            p.drawEllipse(QPointF(cx, cy), glow, glow)
+            p.drawEllipse(QPointF(cx, cy), glow_r, glow_r)
             p.setBrush(QColor(c))
-            p.drawEllipse(QPointF(cx, cy), 3.2, 3.2)
+            p.drawEllipse(QPointF(cx, cy), dot_r, dot_r)
         finally:
             p.restore()
 
