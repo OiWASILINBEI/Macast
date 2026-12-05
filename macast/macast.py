@@ -326,13 +326,19 @@ class Macast(App):
         if sys.platform == 'win32':
             self.menu_theme_menuitem = MenuItem(
                 _("Menu Theme"),
-                children=App.build_menu_item_group(
+                children=(App.build_menu_item_group(
                     [_("Follow System"), _("Dark"), _("Light")],
-                    self.on_menu_theme_change_click))
+                    self.on_menu_theme_change_click)
+                    + [None]          # 主题组和标记组之间加一条分隔线
+                    + App.build_menu_item_group(
+                        [_("Check Mark"), _("Dot Mark")],
+                        self.on_menu_theme_change_click, offset=3)))
             try:
-                from .glass_menu import get_theme_mode
+                from .glass_menu import get_theme_mode, get_check_style
+                real = [c for c in self.menu_theme_menuitem.children if c is not None]
                 idx = {"auto": 0, "dark": 1, "light": 2}.get(get_theme_mode(), 0)
-                self.menu_theme_menuitem.children[idx].checked = True
+                real[idx].checked = True
+                real[3 + get_check_style()].checked = True
             except Exception as e:
                 logger.error(e)
             menu_theme_select = [self.menu_theme_menuitem]
@@ -573,14 +579,23 @@ class Macast(App):
         self.update_icon(icon_path, template)
 
     def on_menu_theme_change_click(self, item):
-        """Macast-Glass: 切换菜单主题（跟随系统 / 深色 / 浅色）。"""
-        modes = ["auto", "dark", "light"]
-        mode = modes[item.data] if 0 <= getattr(item, "data", 0) < len(modes) else "auto"
+        """Macast-Glass: 0-2 切换主题，3-4 切换选中标记样式。"""
+        idx = getattr(item, "data", 0)
         try:
-            from .glass_menu import apply_theme_mode
-            apply_theme_mode(mode)
+            from .glass_menu import apply_theme_mode, set_check_style
         except Exception as e:
             logger.error(e)
+            return
+        real = [c for c in self.menu_theme_menuitem.children if c is not None]
+        if idx <= 2:
+            modes = ["auto", "dark", "light"]
+            apply_theme_mode(modes[idx])
+            for i in range(3):
+                real[i].checked = (i == idx)
+        elif idx in (3, 4):
+            set_check_style(idx - 3)
+            for i in (3, 4):
+                real[i].checked = (i == idx)
         if self.menu_theme_menuitem is not None:
             for i in self.menu_theme_menuitem.items():
                 i.checked = False

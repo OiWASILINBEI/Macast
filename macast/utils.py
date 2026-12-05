@@ -41,6 +41,7 @@ class SettingProperty(Enum):
     Blocked_Interfaces = 8
     Additional_Interfaces = 9
     MenuTheme = 10          # Macast-Glass: auto / dark / light
+    MenuCheckStyle = 11     # Macast-Glass: 0 = 对勾, 1 = 圆点
 
 
 class Setting:

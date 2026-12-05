@@ -330,12 +330,16 @@ class App:
             subprocess.Popen(["xdg-open", path], env=self.get_env())
 
     @staticmethod
-    def build_menu_item_group(titles, callback):
+    def build_menu_item_group(titles, callback, offset=0):
         """批量创建单选组。checked 必须显式给 False——
         否则为 None 时会被当成「无状态命令项」，点一下就关菜单，
-        没法连续切换。"""
+        没法连续切换。
+
+        offset 用于同一个子菜单里放多组单选：第二组的 data 要接着编号，
+        否则两组都从 0 开始，回调分不清点的是哪一组。
+        """
         items = []
         for index, title in enumerate(titles):
-            item = MenuItem(title, callback, data=index, checked=False)
+            item = MenuItem(title, callback, data=index + offset, checked=False)
             items.append(item)
         return items

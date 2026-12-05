@@ -22,10 +22,10 @@ from ctypes import wintypes
 logger = logging.getLogger("glass_menu")
 logger.setLevel(logging.INFO)
 
-from PySide6.QtCore import Qt, QPoint, QRect, QRectF, QTimer
+from PySide6.QtCore import Qt, QPoint, QPointF, QRect, QRectF, QTimer
 from PySide6.QtGui import (QPainter, QPainterPath, QColor, QPen, QFont,
                            QPixmap, QFontMetrics, QIcon, QGuiApplication,
-                           QCursor, QFontDatabase)
+                           QCursor, QFontDatabase, QRadialGradient, QBrush)
 from PySide6.QtWidgets import QApplication, QWidget, QSystemTrayIcon
 from PySide6.QtSvg import QSvgRenderer
 
@@ -165,6 +165,21 @@ def apply_theme_mode(mode=None):
         _pix_cache.clear()
     T = new_theme
     return T
+
+
+def get_check_style() -> int:
+    """选中标记样式：0 = 对勾，1 = 圆点。"""
+    try:
+        return 1 if int(Setting.get(SettingProperty.MenuCheckStyle, 0)) == 1 else 0
+    except Exception:
+        return 0
+
+
+def set_check_style(style: int):
+    try:
+        Setting.set(SettingProperty.MenuCheckStyle, 1 if int(style) == 1 else 0)
+    except Exception as e:
+        logger.error("save check style failed: {}".format(e))
 
 
 # ---------------------------------------------------------------- 矢量图标
@@ -671,6 +686,7 @@ class GlassMenu(QWidget):
 
         p.setClipping(False)
         p.setPen(QPen(T.BORDER, 1))
+        p.setBrush(Qt.NoBrush)
         p.drawPath(path)
         p.end()
 
@@ -739,7 +755,7 @@ class GlassMenu(QWidget):
             self._draw_chevron(p, right - 6, cy)
             right -= 24
         elif checked:
-            self._draw_tick(p, right - 7, cy)
+            self._draw_check(p, right - 7, cy)
             right -= 24
 
         label_w = right - x
@@ -758,6 +774,13 @@ class GlassMenu(QWidget):
         path.lineTo(cx - 2, cy + 4)
         p.drawPath(path)
 
+    def _draw_check(self, p, cx, cy):
+        """按配置画选中标记：对勾或圆点。"""
+        if get_check_style() == 1:
+            self._draw_dot(p, cx, cy)
+        else:
+            self._draw_tick(p, cx, cy)
+
     def _draw_tick(self, p, cx, cy):
         p.setPen(QPen(T.ACCENT, 2.0, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
         path = QPainterPath()
@@ -765,6 +788,29 @@ class GlassMenu(QWidget):
         path.lineTo(cx - 1, cy + 4)
         path.lineTo(cx + 6, cy - 5)
         p.drawPath(path)
+
+    def _draw_dot(self, p, cx, cy):
+        """同色圆点，外圈一层很淡的光晕。"""
+        c = QColor(T.ACCENT)
+        glow = 9.0
+        # 必须 save/restore：这里的画刷会留在 painter 上，
+        # paintEvent 末尾描边时会把整个菜单填成实心色
+        p.save()
+        try:
+            grad = QRadialGradient(QPointF(cx, cy), glow)
+            a0 = QColor(c)
+            a0.setAlpha(72)
+            a1 = QColor(c)
+            a1.setAlpha(0)
+            grad.setColorAt(0.0, a0)
+            grad.setColorAt(1.0, a1)
+            p.setPen(Qt.NoPen)
+            p.setBrush(QBrush(grad))
+            p.drawEllipse(QPointF(cx, cy), glow, glow)
+            p.setBrush(QColor(c))
+            p.drawEllipse(QPointF(cx, cy), 3.2, 3.2)
+        finally:
+            p.restore()
 
 
 # ---------------------------------------------------------------- 托盘
