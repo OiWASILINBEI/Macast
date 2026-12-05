@@ -95,6 +95,10 @@ class Service:
         self.ssdp_monitor = Monitor(cherrypy.engine, self.notify, 3, name="SSDP_NOTIFY_THREAD")
         self.ssdp_monitor.subscribe()
         cherrypy.config.update({
+            # 关掉文件监视重启：源码模式下改一个 .py 就会整个服务重启，
+            # 端口重绑 + SSDP 重注册，手机上设备会掉线重连；
+            # 打包后也可能因为文件 mtime 变化触发，白白丢一次投屏连接
+            'engine.autoreload.on': False,
             'log.screen': False,
             'log.access_file': os.path.join(SETTING_DIR, 'macast.log'),
             'log.error_file': os.path.join(SETTING_DIR, 'macast.log'),

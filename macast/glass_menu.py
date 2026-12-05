@@ -699,7 +699,7 @@ class GlassMenu(QWidget):
         p.drawText(QPoint(int(round(x)), baseline), text)
 
     def _draw_header(self, p, it, y0):
-        # 标题分两段：主机名 16px，其余（- Macast-Glass v1.0）15px
+        # 标题分两段：主机名 16px，其余（- Macast-Glass v1.1）15px
         title = it["title"] or ""
         sep = " - "
         idx = title.find(sep)
@@ -793,8 +793,8 @@ class GlassMenu(QWidget):
         """同色圆点，外圈一层很淡的光晕。"""
         c = QColor(T.ACCENT)
         cy += 1.0          # 文字有降部（p/y），几何居中会显得偏高
-        dot_r = 4.2        # 主体：实心圆
-        glow_r = 7.0       # 点缀：只比圆大一圈的微光
+        dot_r = 5.0        # 主体：实心圆
+        glow_r = 8.5       # 点缀：只比圆大一圈的微光
         p.save()
         try:
             grad = QRadialGradient(QPointF(cx, cy), glow_r)

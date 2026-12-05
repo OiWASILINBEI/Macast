@@ -596,10 +596,9 @@ class Macast(App):
             set_check_style(idx - 3)
             for i in (3, 4):
                 real[i].checked = (i == idx)
-        if self.menu_theme_menuitem is not None:
-            for i in self.menu_theme_menuitem.items():
-                i.checked = False
-        item.checked = True
+        # 注意：不要在这里遍历 items() 全清勾选——children 里夹着分隔线 None，
+        # 会抛 'NoneType' has no attribute 'checked'，导致后面的刷新全被跳过。
+        # 上面两个分支已各自做过组内互斥。
         self.update_menu()
 
     def _menu_for_tray(self):
