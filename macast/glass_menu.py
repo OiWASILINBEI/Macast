@@ -271,12 +271,18 @@ def icon_pixmap(key: str, size: int = 21, color: str = "#E8E8EC",
 
 
 def _pick_family() -> str:
-    """优先鸿蒙 Medium，找不到就退回雅黑。"""
+    """优先 Noto Sans SC Medium（思源黑体）。
+
+    取舍过程：
+    - 鸿蒙的字形最现代，但拉丁部分点号紧贴前一个字母（"mpv.config" 的 v.）
+    - 雅黑的拉丁正常，但中文字形偏粗偏方，观感差
+    - Noto 两者兼顾：中文是细的现代黑体，拉丁的 v. 也有正常间隔
+    """
     try:
         fams = set(QFontDatabase.families())
     except Exception:
         return "Microsoft YaHei UI"
-    for name in ("HarmonyOS Sans SC Medium", "HarmonyOS Sans SC",
+    for name in ("Noto Sans SC Medium", "Noto Sans SC",
                  "Microsoft YaHei UI", "Microsoft YaHei", "SimHei"):
         if name in fams:
             return name
